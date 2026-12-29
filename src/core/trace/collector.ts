@@ -9,7 +9,7 @@ import { readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { listRuns, loadPreviousRun, loadRun, saveRun } from './history.js';
 import { renderHtml } from './report/html.js';
-import { isCrossSite } from '../http/requestGuard.js';
+import { isCrossSite, isTrustedHost } from '../http/requestGuard.js';
 import type { TraceReport } from './types.js';
 
 export interface CollectorOptions {
@@ -164,6 +164,8 @@ export async function serveCollector(opts: CollectorOptions = {}): Promise<Serve
   async function route(req: IncomingMessage, res: ServerResponse): Promise<void> {
     const url = new URL(req.url ?? '/', 'http://localhost');
     const key = `${req.method} ${url.pathname}`;
+
+    if (!token && !isTrustedHost(req.headers, host)) return json(res, 403, { error: 'unknown host name — start the collector with a token to serve it under a domain' });
 
     // If this request carried the token via ?token= / Bearer, issue the cookie so subsequent
     // same-origin navigations (detail pages, /api/*) stay authed without re-supplying ?token=.

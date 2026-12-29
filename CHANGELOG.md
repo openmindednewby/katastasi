@@ -11,8 +11,8 @@ versioning: [SemVer](https://semver.org).
 - `trace serve` without `--token`: a web page the user opened could run commands on their machine through the `key`
   parameter of `POST /run` (CWE-78, CWE-352). Keys with shell characters now get 400. Reported by F1Security Team HLML (@HLMLSAMDO).
 - `trace serve`, `web` and `trace collector` refuse requests that another site makes from the user's browser (403).
-- `trace serve` without `--token`, and `web`, refuse unknown host names (DNS rebinding). `localhost`, IP addresses,
-  single-label names, `*.internal` and the `--host` value work; to serve the portal under a domain, set `--token`.
+- `trace serve` and `trace collector` without a token, and `web`, refuse unknown host names (DNS rebinding). `localhost`, IP addresses,
+  single-label names, `*.internal` and the `--host` value work; to serve under a domain, set a token.
 
 ## [0.5.0] — 2026-06-25 — Web wizard, bidirectional sync, agent skills
 

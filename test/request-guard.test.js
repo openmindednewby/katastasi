@@ -121,6 +121,8 @@ test('collector: another site cannot post a report', async () => {
   const post = (headers) => send(server.address().port, { path: '/ingest', headers, body });
   try {
     assert.equal(await post({ origin: 'https://evil.example' }), 403);
+    assert.equal(await post({ host: 'evil.example' }), 403);
+    assert.equal(await send(server.address().port, { method: 'GET', path: '/api/projects', headers: { host: 'evil.example' } }), 403);
     assert.equal(await post({}), 200);
   } finally {
     await new Promise((ok) => server.close(ok));
