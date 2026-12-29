@@ -202,6 +202,10 @@ A per-requirement run is surgical: result files are snapshotted, the filtered ru
 key, the files are restored, and only that key's row updates — siblings are untouched. (Running is
 disabled on the read-only team dashboard.)
 
+**Who may call it.** Requests that another site makes from the browser get 403. Without `--token` the portal answers
+only to `localhost`, IP addresses, single-label names (`acp-trace`), `*.internal` and the `--host` value; set `--token`
+to serve it under a domain. A `key` may hold letters, digits, spaces and `. _ - # / : @ +`; anything else gets 400.
+
 While a triggered run executes, a **live panel** streams the command's output over SSE and the dashboard
 reloads when it finishes — so you watch the tests run from the browser. (The portal runs commands
 asynchronously, so the server stays responsive during a run.)

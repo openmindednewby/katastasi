@@ -21,6 +21,13 @@ import { DEFAULT_KEY_PATTERN } from './testScanner.js';
 import { runTrace } from './index.js';
 import type { TestTech, TraceReport } from './types.js';
 
+/** The key ends up inside double quotes in a shell command: only characters that sh and cmd both leave alone. */
+const SAFE_KEY = /^[A-Za-z0-9 ._#/:@+-]{1,200}$/;
+
+export function isSafeKey(key: string): boolean {
+  return SAFE_KEY.test(key);
+}
+
 /** The CLI flag that restricts a suite to a requirement's tagged tests. */
 export function filterArg(tech: TestTech, key: string): string {
   switch (tech) {
@@ -62,6 +69,7 @@ export async function runSuite(config: TraceConfig, baseDir: string, tech: strin
 
 /** Run only `key`'s tagged tests; overlay just that key's fresh result without disturbing the rest. */
 export async function runRequirement(config: TraceConfig, baseDir: string, key: string, onLine?: (l: string) => void): Promise<TraceReport> {
+  if (!isSafeKey(key)) throw new Error('invalid requirement key');
   const repoDir = repoDirOf(config, baseDir);
   const keyPattern = config.keyPattern ?? DEFAULT_KEY_PATTERN;
   const upper = key.toUpperCase();

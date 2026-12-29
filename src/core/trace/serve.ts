@@ -17,7 +17,8 @@ import { loadTraceConfig } from './config.js';
 import { listRuns, loadPreviousRun, loadRun } from './history.js';
 import { resolveStoreDir } from './store.js';
 import { runTrace } from './index.js';
-import { runRequirement, runSuite } from './triggers.js';
+import { isSafeKey, runRequirement, runSuite } from './triggers.js';
+import { isCrossSite, isTrustedHost } from '../http/requestGuard.js';
 import { publishConfluenceReport, postReport, stampJiraLabels, updateRoadmapSection, writeOutputs } from './publish.js';
 import { shouldNotify, sendNotification } from './notify.js';
 import { renderHtml } from './report/html.js';
@@ -155,6 +156,9 @@ export async function serve(configPath: string, baseDir: string, opts: ServeOpti
     const url = new URL(req.url ?? '/', 'http://localhost');
     const key = `${req.method} ${url.pathname}`;
 
+    if (req.method !== 'GET' && isCrossSite(req.headers)) return sendJson(res, 403, { error: 'cross-site request refused' });
+    if (!token && !isTrustedHost(req.headers, host)) return sendJson(res, 403, { error: 'unknown host name — start the portal with --token to serve it under a domain' });
+
     const publicGet = PUBLIC_GET.has(key) || (req.method === 'GET' && url.pathname.startsWith('/runs/'));
     // Auth gate: a token protects everything, unless --public exempts read-only GETs.
     if (token && !isAuthorized(req, url, token) && !(isPublic && publicGet)) {
@@ -189,6 +193,7 @@ export async function serve(configPath: string, baseDir: string, opts: ServeOpti
     if (key === 'POST /run') {
       if (readOnly) return sendJson(res, 403, { error: 'read-only dashboard — runs happen on each developer machine' });
       const reqKey = url.searchParams.get('key');
+      if (reqKey && !isSafeKey(reqKey)) return sendJson(res, 400, { error: 'invalid requirement key' });
       const suite = url.searchParams.get('suite');
       broadcast('running', JSON.stringify({ key: reqKey, suite }));
       const onLine = (l: string) => broadcast('output', l.replace(/[\r\n]+/g, ' '));

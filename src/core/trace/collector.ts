@@ -9,6 +9,7 @@ import { readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { listRuns, loadPreviousRun, loadRun, saveRun } from './history.js';
 import { renderHtml } from './report/html.js';
+import { isCrossSite } from '../http/requestGuard.js';
 import type { TraceReport } from './types.js';
 
 export interface CollectorOptions {
@@ -169,6 +170,7 @@ export async function serveCollector(opts: CollectorOptions = {}): Promise<Serve
     setAuthCookie(req, url, res);
 
     if (key === 'POST /ingest') {
+      if (isCrossSite(req.headers)) return json(res, 403, { error: 'cross-site request refused' });
       if (token && !authed(req, url)) return json(res, 401, { error: 'unauthorized' });
       const report = JSON.parse(await readBody(req)) as unknown;
       if (!isReport(report)) return json(res, 400, { error: 'not a trace report (need requirements[] + stats)' });

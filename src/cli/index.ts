@@ -71,7 +71,7 @@ const program = new Command();
 program
   .name('katastasi')
   .description('Katastasi — documentation, task-tracking & testing framework. Local-first markdown; syncs to Jira/Confluence/issues/CI. (aliases: kat, acp)')
-  .version('0.5.0');
+  .version('0.5.1');
 
 program
   .command('jira')

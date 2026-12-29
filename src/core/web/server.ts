@@ -4,6 +4,7 @@
  * that call the existing core. Slice 1 wires Connect (`/api/env`); later slices add discovery / pull /
  * analyze / sync on the same router. `handleRequest` is exported so endpoints are unit-tested with no socket.
  */
+import { isCrossSite, isTrustedHost } from '../http/requestGuard.js';
 import { createServer, type IncomingMessage, type ServerResponse, type Server } from 'node:http';
 import { join, relative } from 'node:path';
 import { existsSync } from 'node:fs';
@@ -177,6 +178,7 @@ export function startWebServer(opts: StartWebOptions): Promise<RunningWeb> {
     ...(opts.syncAdapters ? { syncAdapters: opts.syncAdapters } : {}),
   };
   const server = createServer((req, res) => {
+    if ((req.method !== 'GET' && isCrossSite(req.headers)) || !isTrustedHost(req.headers, host)) return json(res, 403, { error: 'cross-site request refused' });
     void handleRequest(req, res, ctx);
   });
   return new Promise((resolvePromise, reject) => {
