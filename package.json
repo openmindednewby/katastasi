@@ -1,6 +1,6 @@
 {
   "name": "katastasi",
-  "version": "0.5.1",
+  "version": "0.5.2",
   "description": "Katastasi — open-source documentation, task-tracking, and testing framework. Local-first markdown source of truth; agent-native (MCP); syncs to Jira/Confluence/issues/CI. Answers: what is the real status — is this actually done and verified?",
   "license": "MIT",
   "type": "module",
@@ -57,10 +57,10 @@
     "publish:both": "bash scripts/publish-npm.sh"
   },
   "dependencies": {
-    "@modelcontextprotocol/sdk": "^1.18.0",
+    "@modelcontextprotocol/sdk": "^1.32.3",
     "commander": "^12.1.0",
     "dotenv": "^16.4.5",
-    "zod": "^3.23.8"
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@types/node": "^22.7.0",

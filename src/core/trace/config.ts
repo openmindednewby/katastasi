@@ -100,7 +100,7 @@ export const traceConfigSchema = z.object({
   runner: z
     .object({
       baseUrl: z.string().optional(),
-      headers: z.record(z.string()).optional(),
+      headers: z.record(z.string(), z.string()).optional(),
       setup: z.object({ name: z.string().optional(), steps: z.array(z.unknown()).min(1) }).optional(),
     })
     .optional(),
@@ -112,7 +112,7 @@ export const traceConfigSchema = z.object({
   wizard: z
     .object({
       baseUrl: z.string().optional(),
-      fixtures: z.record(z.string()).optional(),
+      fixtures: z.record(z.string(), z.string()).optional(),
     })
     .optional(),
   /**
@@ -130,7 +130,7 @@ export const traceConfigSchema = z.object({
             id: z.string(),
             dir: z.string().optional(), // local tasks dir (default .acp/tasks)
             idPrefix: z.string().optional(), // id prefix for pulled-in tasks (default TASK)
-            statusMap: z.record(z.string()).optional(),
+            statusMap: z.record(z.string(), z.string()).optional(),
             remote: z.discriminatedUnion('type', [
               z.object({
                 type: z.literal('github'),
@@ -169,7 +169,7 @@ export const traceConfigSchema = z.object({
       html: z.string().optional(),
       json: z.string().optional(),
       /** POST the full report JSON to a company's own endpoint/collector (string URL or {url, headers}). */
-      post: z.union([z.string(), z.object({ url: z.string(), headers: z.record(z.string()).optional() })]).optional(),
+      post: z.union([z.string(), z.object({ url: z.string(), headers: z.record(z.string(), z.string()).optional() })]).optional(),
     })
     .optional(),
   publish: z

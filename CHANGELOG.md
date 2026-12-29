@@ -3,6 +3,16 @@
 All notable changes to **Katastasi** are documented here. Format: [Keep a Changelog](https://keepachangelog.com),
 versioning: [SemVer](https://semver.org).
 
+## [0.5.2] — Dependency security update
+
+### Security
+- Updated every dependency that `npm audit` reported (10 packages, 2 critical: `cross-spawn`, `proxy-addr`). `npm audit` now reports 0.
+- Minimum versions raised so a new install gets the fixed ones: `@modelcontextprotocol/sdk` 1.32.3, `zod` 4.6.7 (was 3.x).
+
+### Changed
+- The wording of some `acp-trace.json` validation errors comes from zod 4 and differs from 0.5.1.
+- MCP tool schemas no longer declare `additionalProperties: false`; names, types and required fields are unchanged.
+
 ## [0.5.1] — Security
 
 **Update if you use `trace serve` or `web`.** Affected: `katastasi` and `@dloizides/katastasi` 0.2.0 to 0.5.0.
